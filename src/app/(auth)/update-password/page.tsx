@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { FirstScreenMascot } from "@/components/first-screen-mascot";
+import { BrandLogo } from "@/components/brand-logo";
 import { requirePasswordChange } from "@/features/auth/require-staff";
 import { getI18n } from "@/i18n/server";
 import { Texts } from "@/i18n/texts";
@@ -23,8 +23,13 @@ export default async function UpdatePasswordPage() {
   const t = messages.auth.update;
   return (
     <Texts ns={["auth"]}>
-      <header className="flex flex-col items-start gap-1">
-        <FirstScreenMascot mood="focus" size={96} className="mb-2" />
+      <header className="flex flex-col items-center gap-1 text-center">
+        <BrandLogo
+          variant="full"
+          alt={messages.app.logoAlt}
+          priority
+          className="mb-6"
+        />
         <h1 className="text-2xl font-semibold tracking-tight">
           {mustChangePassword ? t.requiredTitle : t.title}
         </h1>

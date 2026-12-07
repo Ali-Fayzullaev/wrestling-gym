@@ -6,6 +6,7 @@ export const ru = {
   app: {
     name: "Зал греко-римской борьбы",
     description: "Учёт абонементов, оплат и напоминаний",
+    logoAlt: "Логотип клуба",
   },
   auth: {
     email: "Email",

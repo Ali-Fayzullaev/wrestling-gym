@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Mascot } from "@/components/mascot";
+import { BrandLogo } from "@/components/brand-logo";
 import { requireStaff } from "@/features/auth/require-staff";
 import { STAFF_ROLES } from "@/features/auth/roles";
 import { getI18n } from "@/i18n/server";
@@ -21,11 +21,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {t.nav.skipToContent}
         </a>
         <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 overflow-y-auto border-r bg-sidebar py-5 text-sidebar-foreground md:flex">
-          {/* STUB(D-01): the mascot and the name stand in for a logo until the gym decides on one. */}
-          <p className="flex items-center gap-2.5 px-5 text-base font-semibold tracking-tight">
-            <Mascot mood="hello" size={36} />
-            {t.app.name}
-          </p>
+          <BrandRow
+            name={t.app.name}
+            logoAlt={t.app.logoAlt}
+            className="px-5"
+          />
           {/* The menus read the path; on routes with an id it is known only per request. */}
           <Suspense fallback={<SideNavView isOwner={false} pathname={null} />}>
             <RoleAwareSideNav />
@@ -45,6 +45,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           tabIndex={-1}
           className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-1 flex-col gap-6 px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-8 md:pb-10"
         >
+          {/* The phone has no side menu: the club's mark stands in a thin bar above the screen. */}
+          <BrandRow
+            name={t.app.name}
+            logoAlt={t.app.logoAlt}
+            className="-mx-4 -mt-6 h-14 border-b px-4 md:hidden"
+          />
           {children}
         </main>
         <Suspense fallback={<BottomNavView active={null} />}>
@@ -64,4 +70,28 @@ async function SignedInRole() {
   const actor = await requireStaff(STAFF_ROLES);
   const { t } = await getI18n();
   return <span data-testid="actor-role">{t.roles[actor.role]}</span>;
+}
+
+/**
+ * The club's mark with the gym's name. The name stays text (and editable later) beside the
+ * picture; the mascot is not here, so the two never stand side by side.
+ */
+function BrandRow({
+  name,
+  logoAlt,
+  className,
+}: {
+  name: string;
+  logoAlt: string;
+  className: string;
+}) {
+  return (
+    <div
+      data-testid="brand-row"
+      className={`flex shrink-0 items-center gap-3 text-base font-semibold tracking-tight ${className}`}
+    >
+      <BrandLogo variant="mark" alt={logoAlt} />
+      <span className="min-w-0 truncate">{name}</span>
+    </div>
+  );
 }
