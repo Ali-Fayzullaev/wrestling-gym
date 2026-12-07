@@ -250,6 +250,9 @@ export const kk: Messages = {
       contacts: "Деректер",
       phone: "Телефон",
       noPhone: "Өз телефоны жоқ",
+      noPhoneAlert:
+        "Телефон нөмірі жоқ. Бұл оқушыға төлем туралы еске салу келмейді. Оның немесе ата-анасының телефонын қосыңыз.",
+      noPhoneFix: "Нөмір қосу",
       parent: "Ата-анасы",
       parentName: "Аты",
       parentArchived: "мұрағатта",
@@ -349,6 +352,8 @@ export const kk: Messages = {
     sortEnds: "Аяқталу күні бойынша",
     reset: "Сүзгілерді тастау",
     found: "Табылды: {count}",
+    noPhone: "Телефон нөмірі жоқ",
+    noPhoneFilter: "Нөмірсіз: {count}",
     endsOnPrefix: "дейін",
     noSubscription: "төлем болмаған",
     pay: "Төледі",
@@ -371,6 +376,8 @@ export const kk: Messages = {
     birthDateHint: "Міндетті емес.",
     phone: "Телефон",
     phoneHint: "Мысалы, 8 701 123 45 67. +7 701 123 45 67 түрінде сақталады.",
+    noPhoneWarning:
+      "Нөмірсіз сақтауға болады: оқушы тізімде қызылмен белгіленеді, еске салу келмейді. Нөмірді кейін қосасыз.",
     kind: "Кім шұғылданады",
     kindAdult: "Ересек",
     kindChild: "Бала",

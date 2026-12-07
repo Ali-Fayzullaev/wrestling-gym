@@ -26,6 +26,8 @@ export type ClientFilters = {
   coach: string | null;
   /** false: current clients only (default); true: archived clients only. */
   archived: boolean;
+  /** Only clients without any phone, to add the numbers (D-25). */
+  noPhone: boolean;
   sort: SortKey;
 };
 
@@ -34,6 +36,7 @@ export const DEFAULT_FILTERS: ClientFilters = {
   status: null,
   coach: null,
   archived: false,
+  noPhone: false,
   sort: "name",
 };
 
@@ -52,6 +55,16 @@ export type ClientRow = {
   /** YYYY-MM-DD, null without any payment. */
   endsOn: string | null;
 };
+
+/**
+ * Nobody can be messaged about this client: no phone of their own and no parent (D-25). Shown in
+ * red until someone adds a number.
+ */
+export function hasNoPhone(
+  row: Pick<ClientRow, "phone" | "parentPhone">,
+): boolean {
+  return row.phone === null && row.parentPhone === null;
+}
 
 export type GroupOption = {
   id: string;
@@ -88,6 +101,7 @@ export function parseFilters(params: Params): ClientFilters {
     status: isStatus(status) ? status : null,
     coach: coach && UUID.test(coach) ? coach.toLowerCase() : null,
     archived: single(params, "archive") === "1",
+    noPhone: single(params, "nophone") === "1",
     sort: single(params, "sort") === "ends" ? "ends" : "name",
   };
 }
@@ -99,6 +113,7 @@ export function filtersToSearch(filters: ClientFilters): string {
   if (filters.status) params.set("status", filters.status);
   if (filters.coach) params.set("coach", filters.coach);
   if (filters.archived) params.set("archive", "1");
+  if (filters.noPhone) params.set("nophone", "1");
   if (filters.sort !== "name") params.set("sort", filters.sort);
   const query = params.toString();
   return query ? `?${query}` : "";
@@ -109,7 +124,8 @@ export function hasActiveFilters(filters: ClientFilters): boolean {
     filters.group !== null ||
     filters.status !== null ||
     filters.coach !== null ||
-    filters.archived
+    filters.archived ||
+    filters.noPhone
   );
 }
 
@@ -132,6 +148,7 @@ function matchesFilters(
   groups: ReadonlyMap<string, GroupOption>,
 ): boolean {
   if (row.archived !== filters.archived) return false;
+  if (filters.noPhone && !hasNoPhone(row)) return false;
   if (filters.status && row.status !== filters.status) return false;
   const group = row.groupId ? groups.get(row.groupId) : undefined;
   const activeGroup = group && !group.archived ? group : undefined;

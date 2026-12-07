@@ -6,6 +6,7 @@ import {
   filtersToSearch,
   type GroupOption,
   hasActiveFilters,
+  hasNoPhone,
   indexRows,
   NO_ACTIVE_GROUP,
   parseFilters,
@@ -143,6 +144,41 @@ describe("visibleRows: a child and the parent (D-18)", () => {
   });
 });
 
+describe("step 26: clients without any phone (D-25)", () => {
+  const list = indexRows([
+    row("10", "Безномеров", { phone: null }),
+    row("11", "Ребёнков", {
+      phone: null,
+      parentName: "Айгуль",
+      parentPhone: "+77010002233",
+    }),
+    row("12", "Сномеров"),
+    row("13", "Архивбезномера", { phone: null, archived: true }),
+  ]);
+  const shown = (filters: Partial<typeof DEFAULT_FILTERS>) =>
+    visibleRows(list, { ...DEFAULT_FILTERS, ...filters }, groups, "").map(
+      (r) => r.id,
+    );
+
+  it("hasNoPhone: neither a phone of their own nor a parent's", () => {
+    expect(list.map(hasNoPhone)).toEqual([true, false, false, true]);
+  });
+
+  it("the filter keeps only them; a child with a parent's phone is not one", () => {
+    expect(shown({})).toEqual(["10", "11", "12"]);
+    expect(shown({ noPhone: true })).toEqual(["10"]);
+    expect(shown({ noPhone: true, archived: true })).toEqual(["13"]);
+  });
+
+  it("counts as an active filter and lives in the URL", () => {
+    expect(hasActiveFilters({ ...DEFAULT_FILTERS, noPhone: true })).toBe(true);
+    expect(filtersToSearch({ ...DEFAULT_FILTERS, noPhone: true })).toBe(
+      "?nophone=1",
+    );
+    expect(parseFilters({ nophone: "1" }).noPhone).toBe(true);
+  });
+});
+
 describe("visibleRows: sorting", () => {
   it("by end date: soonest first, ties by name, never paid last", () => {
     expect(ids({ sort: "ends" })).toEqual(["4", "1", "7", "2", "5", "3"]);
@@ -161,11 +197,12 @@ describe("filters in the URL", () => {
       status: "expired" as const,
       coach: COACH_A,
       archived: true,
+      noPhone: true,
       sort: "ends" as const,
     };
     const search = filtersToSearch(filters);
     expect(search).toBe(
-      `?group=${KIDS}&status=expired&coach=${COACH_A}&archive=1&sort=ends`,
+      `?group=${KIDS}&status=expired&coach=${COACH_A}&archive=1&nophone=1&sort=ends`,
     );
     const params = Object.fromEntries(new URLSearchParams(search));
     expect(parseFilters(params)).toEqual(filters);
@@ -183,6 +220,7 @@ describe("filters in the URL", () => {
         status: "paid",
         coach: "1; drop",
         archive: "yes",
+        nophone: "true",
         sort: "phone",
       }),
     ).toEqual(DEFAULT_FILTERS);
