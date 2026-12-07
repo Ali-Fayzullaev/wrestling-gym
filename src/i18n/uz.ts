@@ -249,6 +249,9 @@ export const uz: Messages = {
       contacts: "Маълумотлар",
       phone: "Телефон",
       noPhone: "Ўз телефони йўқ",
+      noPhoneAlert:
+        "Телефон рақами йўқ. Бу ўқувчига тўлов ҳақида эслатма келмайди. Унинг ёки ота-онасининг телефонини қўшинг.",
+      noPhoneFix: "Рақам қўшиш",
       parent: "Ота-онаси",
       parentName: "Исми",
       parentArchived: "архивда",
@@ -348,6 +351,8 @@ export const uz: Messages = {
     sortEnds: "Тугаш санаси бўйича",
     reset: "Филтрларни тозалаш",
     found: "Топилди: {count}",
+    noPhone: "Телефон рақами йўқ",
+    noPhoneFilter: "Рақамсиз: {count}",
     endsOnPrefix: "гача",
     noSubscription: "тўлов бўлмаган",
     pay: "Тўлади",
@@ -371,6 +376,8 @@ export const uz: Messages = {
     phone: "Телефон",
     phoneHint:
       "Масалан, 8 701 123 45 67. +7 701 123 45 67 кўринишида сақланади.",
+    noPhoneWarning:
+      "Рақамсиз сақлаш мумкин: ўқувчи рўйхатда қизил билан белгиланади, эслатмалар келмайди. Рақамни кейин қўшасиз.",
     kind: "Ким шуғулланади",
     kindAdult: "Катта ёшли",
     kindChild: "Бола",

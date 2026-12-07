@@ -1,4 +1,10 @@
-import { Archive, Pencil, TriangleAlert, UserPlus } from "lucide-react";
+import {
+  Archive,
+  Pencil,
+  PhoneOff,
+  TriangleAlert,
+  UserPlus,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -111,6 +117,25 @@ export default async function ClientPage({
           <Archive aria-hidden className="size-4 shrink-0" />
           {c.archivedNotice}
         </p>
+      ) : null}
+      {!client.phone && !parent ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-xl border border-status-expired-foreground bg-status-expired px-4 py-3 text-sm text-status-expired-foreground sm:flex-row sm:items-center sm:justify-between"
+          data-testid="client-no-phone-alert"
+        >
+          <p className="flex items-start gap-2 font-medium">
+            <PhoneOff aria-hidden className="mt-0.5 size-4 shrink-0" />
+            {c.noPhoneAlert}
+          </p>
+          <Link
+            href={`/clients/${client.id}/edit`}
+            className={`${buttonVariants({ variant: "outline" })} shrink-0 border-status-expired-foreground bg-card text-foreground`}
+          >
+            <Pencil aria-hidden />
+            {c.noPhoneFix}
+          </Link>
+        </div>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">

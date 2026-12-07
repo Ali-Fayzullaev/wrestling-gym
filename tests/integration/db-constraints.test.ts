@@ -67,13 +67,12 @@ describe("criterion 9: client check constraints", () => {
     });
   });
 
-  it("step 21: rejects a client with neither a phone nor a parent", async () => {
-    await expect(
-      rolledBack(sql, (tx) => insertRawClient(tx, { phone: null })),
-    ).rejects.toMatchObject({
-      code: "23514",
-      constraint_name: "clients_phone_or_parent",
-    });
+  it("step 26: accepts a client with neither a phone nor a parent (number added later, D-25)", async () => {
+    const inserted = await rolledBack(
+      sql,
+      async (tx) => (await insertRawClient(tx, { phone: null })).count,
+    );
+    expect(inserted).toBe(1);
   });
 
   it("step 21: accepts a child without a phone of their own when there is a parent", async () => {

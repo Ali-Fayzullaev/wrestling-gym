@@ -1,7 +1,7 @@
 "use client";
 
 import { EmptyState } from "@/components/empty-state";
-import { ChevronRight, Search, X } from "lucide-react";
+import { ChevronRight, PhoneOff, Search, X } from "lucide-react";
 import Link from "next/link";
 import {
   lazy,
@@ -33,6 +33,7 @@ import {
   filtersToSearch,
   type GroupOption,
   hasActiveFilters,
+  hasNoPhone,
   indexRows,
   NO_ACTIVE_GROUP,
   STATUSES,
@@ -117,6 +118,9 @@ export function ClientsList({
   ) => update({ ...filters, [key]: value });
 
   const activeGroups = groups.filter((group) => !group.archived);
+  const noPhoneCount = shownRows.filter(
+    (row) => row.archived === filters.archived && hasNoPhone(row),
+  ).length;
   const filtered = hasActiveFilters(filters) || query.trim() !== "";
 
   return (
@@ -218,6 +222,19 @@ export function ClientsList({
           <option value="ends">{l.sortEnds}</option>
         </FilterSelect>
       </fieldset>
+
+      {noPhoneCount > 0 || filters.noPhone ? (
+        <button
+          type="button"
+          aria-pressed={filters.noPhone}
+          onClick={() => set("noPhone", !filters.noPhone)}
+          className={`${buttonVariants({ variant: "outline" })} w-full justify-start border-status-expired-foreground text-status-expired-foreground sm:w-fit ${filters.noPhone ? "bg-status-expired text-status-expired-foreground" : ""}`}
+          data-testid="filter-no-phone"
+        >
+          <PhoneOff aria-hidden />
+          {fmt(l.noPhoneFilter, { count: noPhoneCount })}
+        </button>
+      ) : null}
 
       <div className="flex min-h-11 items-center justify-between gap-3">
         <p
@@ -346,8 +363,13 @@ function ClientListRow({
   const l = useText("clientsList");
   const statusText = useText("status");
   const name = `${row.lastName} ${row.firstName}`;
+  const noPhone = hasNoPhone(row);
   return (
-    <li data-testid="client-row" className="flex items-center gap-2 pr-3">
+    <li
+      data-testid="client-row"
+      data-no-phone={noPhone ? "" : undefined}
+      className={`flex items-center gap-2 pr-3 ${noPhone ? "border-l-4 border-l-status-expired-foreground" : ""}`}
+    >
       {/* No prefetch: hundreds of rows scroll past while searching, and the list stays offline. */}
       <Link
         href={`/clients/${row.id}`}
@@ -355,7 +377,18 @@ function ClientListRow({
         className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 outline-none hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset"
       >
         <span className="grid min-w-0 flex-1 gap-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_9rem_10rem] md:items-center md:gap-4">
-          <span className="font-medium break-words">{name}</span>
+          <span className="grid gap-0.5">
+            <span className="font-medium break-words">{name}</span>
+            {noPhone ? (
+              <span
+                className="flex items-center gap-1 text-sm font-medium text-status-expired-foreground"
+                data-testid="client-no-phone"
+              >
+                <PhoneOff aria-hidden className="size-3.5 shrink-0" />
+                {l.noPhone}
+              </span>
+            ) : null}
+          </span>
           {/* Phone: status and end date first and never cut; the line wraps before they would be. */}
           <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground md:contents">
             <span className="md:hidden">

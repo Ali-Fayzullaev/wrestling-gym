@@ -1,5 +1,6 @@
 "use client";
 
+import { PhoneOff } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -97,6 +98,8 @@ export function ClientForm({
   const [pending, startTransition] = useTransition();
   const [kind, setKind] = useState<ClientKind>(initial.kind);
   const child = kind === "child";
+  // An adult may be saved without a number (D-25); say what that means while the field is empty.
+  const [phoneEmpty, setPhoneEmpty] = useState(initial.phone.trim() === "");
   const severalChildren = child && submitChildren !== null;
   const phone = usePhoneCheck(
     checkPhone,
@@ -287,12 +290,23 @@ export function ClientForm({
               inputMode="tel"
               autoComplete="off"
               defaultValue={initial.phone}
-              required={!child}
               onBlur={(event) => phone.onBlur(event.target.value)}
-              onChange={phone.onChange}
+              onChange={(event) => {
+                setPhoneEmpty(event.target.value.trim() === "");
+                phone.onChange();
+              }}
               className={`${inputClassName} tabular-nums`}
             />
           </Field>
+          {!child && phoneEmpty ? (
+            <p
+              className="flex items-start gap-2 rounded-md bg-status-expired px-3 py-2 text-sm text-status-expired-foreground"
+              data-testid="no-phone-warning"
+            >
+              <PhoneOff aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {f.noPhoneWarning}
+            </p>
+          ) : null}
           <PhoneDuplicates duplicates={phone.duplicates} />
 
           {child ? (

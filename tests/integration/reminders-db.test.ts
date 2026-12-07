@@ -837,3 +837,82 @@ describe("client card and settings screen", () => {
     expect(screen?.preview?.price).toBeGreaterThan(0);
   });
 });
+
+describe("step 26: a client without any phone (D-25) is left out of the reminder lists", () => {
+  /** A client like clientEndingIn() whose number is not known: no phone, no parent. */
+  async function noPhoneClientEndingIn(
+    tx: Tx,
+    daysLeft: number,
+    lastName: string,
+  ) {
+    const client = await clientEndingIn(tx, daysLeft, lastName);
+    await tx`update public.clients set phone = null where id = ${client.clientId}`;
+    return client;
+  }
+
+  it("reminders_due, the Today list and its counter skip them; the others stay", async () => {
+    const result = await rolledBack(sql, async (tx) => {
+      await onlyFixtures(tx);
+      await clientEndingIn(tx, 7, "Сномером");
+      await noPhoneClientEndingIn(tx, 7, "Безномера");
+      await noPhoneClientEndingIn(tx, 1, "Безномеразавтра");
+      await become(tx, admin);
+      const due = await tx<{ client_id: string }[]>`
+        select client_id from public.reminders_due(${TODAY}::date)
+      `;
+      const [today] = await tx<
+        {
+          s: {
+            counts: { remind_today: number };
+            remind: { last_name: string }[];
+          };
+        }[]
+      >`select public.today_screen(${TODAY}::date) as s`;
+      return { due: due.length, today: today?.s };
+    });
+    expect(result.due).toBe(1);
+    expect(result.today?.remind.map((row) => row.last_name)).toEqual([
+      "Сномером",
+    ]);
+    expect(result.today?.counts.remind_today).toBe(1);
+  });
+
+  it("reminders_screen today and overdue have no row without a phone", async () => {
+    const screens = await rolledBack(sql, async (tx) => {
+      await onlyFixtures(tx);
+      await clientEndingIn(tx, 7, "Сномером");
+      await clientEndingIn(tx, -3, "Должниксномером");
+      await noPhoneClientEndingIn(tx, 7, "Безномера");
+      await noPhoneClientEndingIn(tx, -3, "Должникбезномера");
+      await become(tx, admin);
+      return {
+        today: await tab<{ due: Contact[] }>(tx, "today"),
+        overdue: await tab<{ overdue: Contact[] }>(tx, "overdue"),
+      };
+    });
+    expect(screens.today.due.map((row) => row.last_name)).toEqual(["Сномером"]);
+    expect(screens.overdue.overdue.map((row) => row.last_name)).toEqual([
+      "Должниксномером",
+    ]);
+    const phones = [...screens.today.due, ...screens.overdue.overdue].map(
+      (row) => row.phone,
+    );
+    expect(phones.every((phone) => /^\+77\d{9}$/.test(phone))).toBe(true);
+  });
+
+  it("the template preview never picks a client without a phone", async () => {
+    const preview = await rolledBack(sql, async (tx) => {
+      await onlyFixtures(tx);
+      // Alphabetically first, so the preview would pick it if it were allowed.
+      await noPhoneClientEndingIn(tx, 5, "Аааабезномера");
+      await clientEndingIn(tx, 5, "Яяясномером");
+      await become(tx, owner);
+      const [row] = await tx<{ s: { preview: Contact | null } }[]>`
+        select public.reminder_settings_screen(${TODAY}::date) as s
+      `;
+      return row?.s.preview;
+    });
+    expect(preview?.last_name).toBe("Яяясномером");
+    expect(preview?.phone).toMatch(/^\+77\d{9}$/);
+  });
+});

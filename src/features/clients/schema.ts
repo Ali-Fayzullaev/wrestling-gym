@@ -82,7 +82,10 @@ export const clientInputSchema = z
     lastName: name,
     firstName: name,
     birthDate: z.preprocess(emptyToNull, calendarDate.nullable()),
-    /** Required for an adult; a child may have a phone of their own or none (D-18). */
+    /**
+     * May be empty (D-25): a client whose number is not known yet is saved and shown in red until
+     * someone adds a phone or a parent. A child may have a phone of their own or none (D-18).
+     */
     phone: optionalPhone,
     kind: z.enum(CLIENT_KINDS),
     parentMode: z.enum(PARENT_MODES).catch("existing"),
@@ -105,11 +108,7 @@ export const clientInputSchema = z
   .superRefine((input, ctx) => {
     const missing = (field: ClientField) =>
       ctx.addIssue({ code: "custom", path: [field] });
-    if (input.kind === "adult") {
-      // The database refuses it too (clients_phone_or_parent).
-      if (input.phone === null) missing("phone");
-      return;
-    }
+    if (input.kind === "adult") return;
     if (input.parentMode === "existing") {
       if (input.parentId === null) missing("parentId");
       return;

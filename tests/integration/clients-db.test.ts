@@ -121,10 +121,18 @@ describe("criterion 4: a wrong phone is refused by the database", () => {
     },
   );
 
-  it("step 21: an adult without a phone (no parent) is refused", async () => {
-    await expect(
-      asActor(sql, admin, (tx) => createClient(tx, { phone: null })),
-    ).rejects.toMatchObject(CHECK_VIOLATION);
+  it("step 26: a client without any phone is saved (the number is added later, D-25)", async () => {
+    const saved = await asActor(sql, admin, async (tx) => {
+      const [created] = await createClient(tx, { phone: null });
+      if (!created) throw new Error("create_client returned nothing");
+      const [row] = await tx<
+        { phone: string | null; parent_id: string | null }[]
+      >`
+        select phone, parent_id from public.clients where id = ${created.id}
+      `;
+      return row;
+    });
+    expect(saved).toEqual({ phone: null, parent_id: null });
   });
 });
 

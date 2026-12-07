@@ -64,12 +64,19 @@ describe("clientInputSchema", () => {
     },
   );
 
-  it.each(["123", "+79161234567", "8 701 123 45", "телефон", ""])(
+  it.each(["123", "+79161234567", "8 701 123 45", "телефон"])(
     "refuses the adult's phone %j",
     (phone) => {
       expect(issuesOf({ ...valid, phone })).toEqual(["phone"]);
     },
   );
+
+  it("step 26: saves an adult without a phone (the number is added later, D-25)", () => {
+    expect(clientInputSchema.parse({ ...valid, phone: "" }).phone).toBeNull();
+    expect(
+      clientInputSchema.parse({ ...valid, phone: "   " }).phone,
+    ).toBeNull();
+  });
 
   it("drops a parent typed for an adult: an adult is reminded directly", () => {
     expect(
