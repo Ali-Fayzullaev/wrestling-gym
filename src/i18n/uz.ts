@@ -7,6 +7,7 @@ export const uz: Messages = {
   app: {
     name: "Юнон-рум кураши зали",
     description: "Абонементлар, тўловлар ва эслатмалар ҳисоби",
+    logoAlt: "Клуб логотипи",
   },
   auth: {
     email: "Email",

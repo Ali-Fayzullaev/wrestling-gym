@@ -7,6 +7,7 @@ export const kk: Messages = {
   app: {
     name: "Грек-рим күресі залы",
     description: "Абонементтер, төлемдер және ескертулер есебі",
+    logoAlt: "Клуб логотипі",
   },
   auth: {
     email: "Email",

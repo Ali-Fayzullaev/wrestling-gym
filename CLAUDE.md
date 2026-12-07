@@ -60,6 +60,7 @@
 | Новая миграция | `pnpm supabase migration new <name>` |
 | Генерация типов | `pnpm db:types` (пишет в `src/db/types.ts`) |
 | Картинки персонажа | `pnpm mascot:build` (рисует `public/mascot/*.svg` из `scripts/mascot/build.mts`) |
+| Логотип клуба | `pnpm brand:build` (из `assets/brand/` в `public/brand/`: AVIF, WebP, PNG, favicon, иконки; файлы в `public/brand/` руками не править) |
 | Advisors Supabase (локально) | `pnpm supabase db advisors` |
 | Supabase без лишних сервисов, как в CI (писем нет, D-14) | `pnpm supabase start -x studio,imgproxy,vector,logflare,edge-runtime,storage-api,realtime,supavisor,postgres-meta,mailpit` |
 | Локальный `.env.local` для `pnpm dev` | значения `API_URL`, `PUBLISHABLE_KEY`, `SECRET_KEY` из `pnpm supabase status` в `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (e2e берёт их сам) |

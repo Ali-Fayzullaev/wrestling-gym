@@ -18,11 +18,26 @@ const nextConfig: NextConfig = {
   // per request and is set by the proxy (src/proxy.ts).
   headers: async () => [
     { source: "/:path*", headers: [...STATIC_SECURITY_HEADERS] },
+    // Logo files keep their names between builds (pnpm brand:build), so not "immutable": a day
+    // fresh, then served from cache while the browser checks for a new copy.
+    {
+      source: "/brand/:file*",
+      headers: [
+        {
+          key: "cache-control",
+          value: "public, max-age=86400, stale-while-revalidate=2592000",
+        },
+      ],
+    },
   ],
   poweredByHeader: false,
   // The home screen is "Today"; the proxy sends guests on to sign-in.
   redirects: async () => [
     { source: "/", destination: "/today", permanent: false },
+  ],
+  // Browsers and crawlers still ask for /favicon.ico at the root; the file lives with the logo.
+  rewrites: async () => [
+    { source: "/favicon.ico", destination: "/brand/favicon.ico" },
   ],
   turbopack: {
     rules: {

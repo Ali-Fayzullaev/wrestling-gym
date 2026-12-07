@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { I18nProvider } from "@/i18n/client";
 import { pickMessages } from "@/i18n/messages";
 import { getI18n } from "@/i18n/server";
+import { BRAND_ICONS } from "@/lib/brand";
 import { HTML_LANG } from "@/lib/locale";
 import { themeInitScript } from "@/lib/theme";
 
@@ -26,6 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t.app.name,
     description: t.app.description,
     robots: { index: false, follow: false },
+    icons: {
+      icon: [
+        { url: BRAND_ICONS.favicon, sizes: "16x16 32x32 48x48" },
+        { url: BRAND_ICONS.favicon32, sizes: "32x32", type: "image/png" },
+      ],
+      apple: { url: BRAND_ICONS.apple, sizes: "180x180" },
+    },
   };
 }
 

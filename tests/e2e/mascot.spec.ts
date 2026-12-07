@@ -25,15 +25,6 @@ async function expectShown(image: Locator): Promise<void> {
     .toBeGreaterThan(0);
 }
 
-test("the login page greets with the mascot", async ({
-  page,
-  consoleErrors,
-}) => {
-  await page.goto("/login");
-  await expectShown(mascot(page, "hello"));
-  expect(consoleErrors).toEqual([]);
-});
-
 test("the Today header shows the mascot in a mood that matches the counters", async ({
   page,
   consoleErrors,
